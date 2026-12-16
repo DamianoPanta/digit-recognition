@@ -3,6 +3,7 @@ import torch
 from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 
+
 train_set = datasets.MNIST(
     root="../data/", train=True, download=True, transform=transforms.ToTensor()
 )

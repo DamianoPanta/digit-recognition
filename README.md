@@ -1,6 +1,6 @@
-<h1 align="center">
-  <img width="50%" src="logo.png" alt="digit logo">
-</h1>
+<p align="center">
+  <img width="30%" src="logo.png" alt="digit logo">
+</p>
 
 # Handwritten digit recognition
 
