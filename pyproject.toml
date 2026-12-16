@@ -1,0 +1,21 @@
+[project]
+name = "digit_recognition"
+version = "0.1.0"
+description = "Hand written digit recognition using the MNIST database"
+readme = "README.md"
+authors = [
+    { name = "Damiano Pantalone", email = "pantalonedamiano@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+namespace=true
