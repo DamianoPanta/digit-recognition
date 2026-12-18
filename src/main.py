@@ -4,23 +4,26 @@ from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 
 # --- DATASET ---
-train_set = datasets.MNIST(
+full_train = datasets.MNIST(
     root="../data/", train=True, download=True, transform=transforms.ToTensor()
 )
 test_set = datasets.MNIST(
     root="../data/", train=False, download=True, transform=transforms.ToTensor()
 )
 
-print(train_set[0][0].size())
+print(full_train[0][0].size())
 
 # fix seeds for reproducible results
 generator = torch.Generator().manual_seed(42)
 
-train_set, validation_set = random_split(train_set, [50000, 10000], generator)
+val_size = 10000
+train_size = len(full_train) - val_size
+train_set, validation_set = random_split(full_train, [train_size, val_size], generator)
 
-train_loader = DataLoader(train_set, batch_size=128, shuffle=True)
-validation_loader = DataLoader(validation_set, batch_size=128, shuffle=False)
-test_loader = DataLoader(test_set, batch_size=128, shuffle=False)
+b_size = 128
+train_loader = DataLoader(train_set, batch_size=b_size, shuffle=True)
+validation_loader = DataLoader(validation_set, batch_size=b_size, shuffle=False)
+test_loader = DataLoader(test_set, batch_size=b_size, shuffle=False)
 
 
 # --- MODEL ---
@@ -58,4 +61,43 @@ print(f"Trainable parameters: {num_params:,}")
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = model.to(device)
 
+# the convolution expect a tensor of size 4 (batch, channel, height, width)
 print(model(train_set[0][0].unsqueeze(0).to(device)))
+
+
+# --- TRAINING ---
+epochs = 5
+
+optimizer = torch.optim.Adam(model.parameters())
+criterion = nn.CrossEntropyLoss()
+
+for epoch in range(epochs):
+    model.train()  # only act on dropout, not gradient computation
+
+    for images, labels in train_loader:
+        images = images.to(device)
+        labels = labels.to(device)
+
+        optimizer.zero_grad()  # ensure gradients are reset
+
+        logits = model(images)
+        loss = criterion(logits, labels)
+        loss.backward()  # compute the gradients
+        optimizer.step()  # update model weights
+
+    val_loss = 0.0
+    correct = 0.0
+    model.eval()
+    for images, labels in validation_loader:
+        images = images.to(device)
+        labels = labels.to(device)
+
+        logits = model(images)
+        val_loss += criterion(logits, labels).item() * images.size(0)
+
+        preds = logits.argmax(1)
+        correct += (preds == labels).sum().item()
+
+    print(epoch + 1)
+    print(val_loss / val_size)
+    print(correct / val_size)
