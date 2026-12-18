@@ -1,3 +1,4 @@
+import numpy as np
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, random_split
@@ -66,7 +67,7 @@ print(model(train_set[0][0].unsqueeze(0).to(device)))
 
 
 # --- TRAINING ---
-epochs = 5
+epochs = 20
 
 optimizer = torch.optim.Adam(model.parameters())
 criterion = nn.CrossEntropyLoss()
@@ -101,3 +102,25 @@ for epoch in range(epochs):
     print(epoch + 1)
     print(val_loss / val_size)
     print(correct / val_size)
+
+
+# -- FINAL EVALUATIOM --
+# not yet useful since I don't use the validation set yet
+
+model.eval()
+all_preds, all_targets = [], []
+
+with torch.no_grad():
+    for images, labels in test_loader:
+        images = images.to(device)
+        logits = model(images)
+
+        preds = logits.argmax(1).cpu().numpy()
+        all_preds.append(preds)
+        all_targets.append(labels.numpy())
+
+all_preds = np.concatenate(all_preds)
+all_targets = np.concatenate(all_targets)
+
+test_acc = (all_preds == all_targets).mean()
+print(test_acc)
